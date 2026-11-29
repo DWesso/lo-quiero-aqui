@@ -17,7 +17,7 @@ main{max-width:1050px;margin:-30px auto 50px;padding:0 18px;position:relative}.l
 .card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:24px;box-shadow:0 12px 35px #18354c0c}.card h2{font-size:20px;margin:0 0 5px}.sub{font-size:13px;color:var(--muted);margin:0 0 22px}
 .section{font-size:11px;letter-spacing:.13em;color:#6b7d8d;font-weight:800;margin:22px 0 12px}
 .fields{display:grid;grid-template-columns:1fr 1fr;gap:15px}.field{display:flex;flex-direction:column;gap:7px}.field.full{grid-column:1/-1}label{font-size:13px;font-weight:650}
-input{width:100%;padding:12px 13px;border:1px solid #cbd7e1;border-radius:10px;font:inherit;color:var(--ink);background:#fff;outline:none}input:focus{border-color:#3975a5;box-shadow:0 0 0 3px #3975a51a}
+input,select{width:100%;padding:12px 13px;border:1px solid #cbd7e1;border-radius:10px;font:inherit;color:var(--ink);background:#fff;outline:none}input:focus,select:focus{border-color:#3975a5;box-shadow:0 0 0 3px #3975a51a}
 .hint{font-size:11px;color:var(--muted);line-height:1.45}
 button{border:0;border-radius:11px;padding:14px 18px;font:inherit;font-weight:750;cursor:pointer}
 .primary{width:100%;background:var(--navy);color:#fff;margin-top:22px}.primary:hover{background:#19476e}.secondary{background:#eef3f7;color:var(--navy)}
@@ -40,9 +40,11 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:0 18px 30px}
   <form id="quoteForm">
     <div class="section">01 — INFORMACIÓN DE TU COMPRA</div>
     <div class="fields">
-      <div class="field"><label for="goods">Valor total de productos (USD)</label><input id="goods" type="number" min="0.01" step="0.01" value="150" required></div>
+      <div class="field full"><label for="productType">Tipo de producto</label><select id="productType" required><option value="">Selecciona el tipo de producto</option><option>Ropa y accesorios</option><option>Calzado y bolsos</option><option>Electrónicos y tecnología</option><option>Cosméticos y cuidado personal</option><option>Juguetes y artículos deportivos</option><option>Artículos para el hogar</option><option>Repuestos y accesorios para vehículos</option><option>Alimentos y bebidas</option><option>Otro / por clasificar</option></select><span class="hint">Selecciona la categoría más cercana a tu producto. La categoría por sí sola no determina la clasificación arancelaria.</span></div>
+      <div class="field"><label for="goods">Valor total de productos (USD)</label><input id="goods" type="number" min="0.01" step="0.01" placeholder="Ingresa el valor de la mercancía" required></div>
       <div class="field"><label for="units">Cantidad de artículos iguales</label><input id="units" type="number" min="1" step="1" value="1" required></div>
-      <div class="field"><label for="dai">DAI estimado (%)</label><input id="dai" type="number" min="0" max="100" step="0.01" value="0"><span class="hint">Depende de la clasificación arancelaria del producto. Confirma la tasa aplicable.</span></div>
+      <div class="field"><label for="dai">Porcentaje de DAI (%)</label><input id="dai" type="number" min="0" max="100" step="0.01" placeholder="Ingresa el % confirmado" required><span class="hint">Escribe la tasa aplicable confirmada para el producto. Si corresponde 0%, ingresa 0.</span></div>
+      <div class="field"><label>DAI aplicado</label><input id="daiDisplay" type="text" value="Pendiente de calcular" readonly aria-live="polite"><span class="hint">El porcentaje también se mostrará en el desglose.</span></div>
     </div>
     <div class="section">02 — DATOS DEL ENVÍO</div>
     <div class="fields">
@@ -54,10 +56,10 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:0 18px 30px}
   </form>
 </section>
 <aside class="card summary" aria-live="polite">
-  <div class="summary-top"><small>ESTIMACIÓN TOTAL</small><div class="total" id="total">$74.??</div></div>
-  <div id="breakdown"></div>
+  <div class="summary-top"><small>ESTIMACIÓN TOTAL</small><div class="total" id="total">Completa los datos</div></div>
+  <div id="breakdown"><p class="hint">El desglose aparecerá aquí cuando completes la información y calcules tu envío.</p></div>
   <div class="actions"><button class="secondary" id="copy" type="button">Copiar cotización</button><button class="secondary" id="reset" type="button">Limpiar</button></div>
-  <p class="note">Esta cotización es referencial y no constituye una liquidación aduanera. El DAI, IVA, valor CIF y otros cargos definitivos pueden variar según la clasificación, valoración y determinación de Aduanas de El Salvador. El IVA se estima al 13% sobre la base indicada. Verifica las tarifas comerciales y condiciones antes de publicar.</p>
+  <p class="note">Esta cotización es referencial y no constituye una liquidación aduanera. El DAI depende de la clasificación arancelaria específica del producto; una categoría general no garantiza una tasa. Confirma el porcentaje aplicable antes de cotizar. El IVA se estima al 13% sobre la base indicada. Los valores definitivos pueden variar según la valoración y determinación de Aduanas de El Salvador.</p>
 </aside>
 </div></main>
 <footer>© <span id="year"></span> LO QUIERO AQUÍ. Todos los derechos reservados.</footer>
@@ -69,28 +71,32 @@ const money = n => '$' + n.toFixed(2);
 const el = id => document.getElementById(id);
 let latest = '';
 function calculate(){
-  const goods = Number(el('goods').value)||0, units=Number(el('units').value)||0;
-  const weight=Number(el('weight').value)||0, packages=Number(el('packages').value)||0;
-  const daiRate=(Number(el('dai').value)||0)/100, insurance=Number(el('insurance').value)||0;
-  if(goods<=0||units<1||weight<=0||packages<1||daiRate<0||daiRate>1||insurance<0){return false}
+  const productType=el('productType').value;
+  const goods=Number(el('goods').value), units=Number(el('units').value);
+  const weight=Number(el('weight').value), packages=Number(el('packages').value);
+  const daiInput=el('dai').value;
+  const daiPercent=Number(daiInput), daiRate=daiPercent/100;
+  const insurance=Number(el('insurance').value)||0;
+  if(!productType||!el('goods').value||!el('dai').value||goods<=0||units<1||weight<=0||packages<1||daiPercent<0||daiPercent>100||insurance<0){return false}
   const freight=weight*RATE_PER_LB, handling=packages*HANDLING_PER_PACKAGE;
   const cif=goods+freight+insurance, daiAmount=cif*daiRate, vat=(cif+daiAmount)*VAT_RATE;
   const total=freight+handling+insurance+daiAmount+vat;
   el('total').textContent=money(total);
+  el('daiDisplay').value=daiPercent.toFixed(2)+'% — '+money(daiAmount);
   const rows=[
-    ['Valor de mercancía',goods],['Flete ('+weight+' lb × $7.00)',freight],
-    ['Gestión ('+packages+' paquete'+(packages===1?'':'s')+')',handling],
-    ['Seguro',insurance],['Base CIF estimada',cif],['DAI ('+(daiRate*100).toFixed(2)+'%)',daiAmount],['IVA estimado (13%)',vat]
+    ['Tipo de producto',productType],['Valor de mercancía',money(goods)],['Flete ('+weight+' lb × $7.00)',money(freight)],
+    ['Gestión ('+packages+' paquete'+(packages===1?'':'s')+')',money(handling)],
+    ['Seguro',money(insurance)],['Base CIF estimada',money(cif)],['Porcentaje DAI aplicado',daiPercent.toFixed(2)+'%'],['Monto DAI',money(daiAmount)],['IVA estimado (13%)',money(vat)]
   ];
-  el('breakdown').innerHTML=rows.map(([label,val])=>`<div class="line"><span>${label}</span><strong>${money(val)}</strong></div>`).join('')+
+  el('breakdown').innerHTML=rows.map(([label,val])=>`<div class="line"><span>${label}</span><strong>${val}</strong></div>`).join('')+
     `<div class="line grand"><span>Total estimado</span><strong>${money(total)}</strong></div>`;
-  latest='LO QUIERO AQUÍ — Cotización estimada\\nMercancía: '+money(goods)+'\\nFlete: '+money(freight)+'\\nGestión: '+money(handling)+'\\nSeguro: '+money(insurance)+'\\nDAI: '+money(daiAmount)+'\\nIVA: '+money(vat)+'\\nTOTAL: '+money(total);
+  latest='LO QUIERO AQUÍ — Cotización estimada\nTipo de producto: '+productType+'\nMercancía: '+money(goods)+'\nFlete: '+money(freight)+'\nGestión: '+money(handling)+'\nSeguro: '+money(insurance)+'\nPorcentaje DAI: '+daiPercent.toFixed(2)+'%\nMonto DAI: '+money(daiAmount)+'\nIVA: '+money(vat)+'\nTOTAL: '+money(total);
   return true;
 }
-el('quoteForm').addEventListener('submit',e=>{e.preventDefault();if(!calculate())alert('Revisa los datos. Ingresa valores válidos y positivos.');});
-['goods','units','weight','packages','dai','insurance'].forEach(id=>el(id).addEventListener('input',()=>{if(el('quoteForm').reportValidity())calculate()}));
-el('copy').addEventListener('click',async()=>{if(!latest)calculate();try{await navigator.clipboard.writeText(latest);el('copy').textContent='¡Copiado!';setTimeout(()=>el('copy').textContent='Copiar cotización',1600)}catch{alert('No se pudo copiar automáticamente.')}})
-el('reset').addEventListener('click',()=>{el('quoteForm').reset();calculate()});
-el('year').textContent=new Date().getFullYear();calculate();
+el('quoteForm').addEventListener('submit',e=>{e.preventDefault();if(!calculate())alert('Completa el tipo de producto, el valor de la mercancía y el porcentaje DAI, además de revisar los demás datos.');});
+['productType','goods','units','weight','packages','dai','insurance'].forEach(id=>el(id).addEventListener('input',()=>{if(el('productType').value&&el('goods').value&&el('dai').value&&el('quoteForm').checkValidity())calculate()}));
+el('copy').addEventListener('click',async()=>{if(!latest){alert('Primero completa los datos y calcula tu envío.');return}try{await navigator.clipboard.writeText(latest);el('copy').textContent='¡Copiado!';setTimeout(()=>el('copy').textContent='Copiar cotización',1600)}catch{alert('No se pudo copiar automáticamente.')}})
+el('reset').addEventListener('click',()=>{el('quoteForm').reset();el('total').textContent='Completa los datos';el('daiDisplay').value='Pendiente de calcular';el('breakdown').innerHTML='<p class="hint">El desglose aparecerá aquí cuando completes la información y calcules tu envío.</p>';latest='';});
+el('year').textContent=new Date().getFullYear();
 </script>
 </body></html>
