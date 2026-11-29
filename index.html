@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#102d4d">
+<title>LO QUIERO AQUÍ | Cotizador de envíos</title>
+<meta name="description" content="Cotiza tus compras y envíos desde Estados Unidos hacia El Salvador con LO QUIERO AQUÍ.">
+<style>
+:root{--navy:#102d4d;--blue:#1d4f7a;--sky:#eaf2f9;--ink:#172b3d;--muted:#637487;--line:#dce5ed;--green:#13834b;--bg:#f4f7fa}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:linear-gradient(125deg,#102d4d,#1c527d);color:#fff;padding:26px 18px 56px}
+.wrap{max-width:1050px;margin:auto}.brand{display:flex;align-items:center;gap:12px}.logo{width:48px;height:48px;border-radius:14px;background:#fff;color:var(--navy);display:grid;place-items:center;font-size:25px}
+.brand strong{font-size:19px;letter-spacing:.04em}.brand small{display:block;color:#c7d8e7;font-size:11px;letter-spacing:.14em;margin-top:3px}
+.hero{padding-top:32px;max-width:650px}.hero h1{font-size:clamp(30px,5vw,46px);line-height:1.05;margin:0 0 12px}.hero p{color:#d7e4ef;line-height:1.6;margin:0}.rate{display:inline-flex;margin-top:18px;background:#fff;color:var(--navy);padding:9px 14px;border-radius:999px;font-weight:750;font-size:14px}
+main{max-width:1050px;margin:-30px auto 50px;padding:0 18px;position:relative}.layout{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(300px,.85fr);gap:20px;align-items:start}
+.card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:24px;box-shadow:0 12px 35px #18354c0c}.card h2{font-size:20px;margin:0 0 5px}.sub{font-size:13px;color:var(--muted);margin:0 0 22px}
+.section{font-size:11px;letter-spacing:.13em;color:#6b7d8d;font-weight:800;margin:22px 0 12px}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:15px}.field{display:flex;flex-direction:column;gap:7px}.field.full{grid-column:1/-1}label{font-size:13px;font-weight:650}
+input{width:100%;padding:12px 13px;border:1px solid #cbd7e1;border-radius:10px;font:inherit;color:var(--ink);background:#fff;outline:none}input:focus{border-color:#3975a5;box-shadow:0 0 0 3px #3975a51a}
+.hint{font-size:11px;color:var(--muted);line-height:1.45}
+button{border:0;border-radius:11px;padding:14px 18px;font:inherit;font-weight:750;cursor:pointer}
+.primary{width:100%;background:var(--navy);color:#fff;margin-top:22px}.primary:hover{background:#19476e}.secondary{background:#eef3f7;color:var(--navy)}
+.summary{position:sticky;top:18px}.summary-top{background:var(--navy);color:#fff;padding:20px;border-radius:14px;margin-bottom:18px}.summary-top small{color:#c7d8e7}.total{font-size:36px;font-weight:850;margin-top:5px;letter-spacing:-.04em}
+.line{display:flex;justify-content:space-between;gap:14px;padding:10px 0;border-bottom:1px solid #edf1f4;font-size:13px}.line span:first-child{color:var(--muted)}.line strong{font-variant-numeric:tabular-nums}.line.grand{border:0;padding-top:16px;font-size:15px}.grand strong{font-size:21px;color:var(--green)}
+.note{font-size:11px;line-height:1.55;color:var(--muted);margin-top:18px}.actions{display:flex;gap:9px;margin-top:16px}.actions button{flex:1;font-size:13px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:0 18px 30px}
+@media(max-width:760px){.layout{grid-template-columns:1fr}.summary{position:static}.fields{grid-template-columns:1fr 1fr}}
+@media(max-width:440px){.fields{grid-template-columns:1fr}.card{padding:19px}.hero{padding-top:25px}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="brand"><div class="logo">📦</div><div><strong>LO QUIERO AQUÍ</strong><small>COTIZADOR DE ENVÍOS</small></div></div>
+  <div class="hero"><h1>¡Tus compras,<br>hasta tu puerta!</h1><p>Calcula un estimado del costo de traer tus compras desde Estados Unidos hacia El Salvador.</p><div class="rate">Tarifa de envío: $7.00 por libra</div></div>
+</div></header>
+<main><div class="layout">
+<section class="card">
+  <h2>Calcula tu envío</h2><p class="sub">Completa los datos de tu compra para obtener una cotización estimada.</p>
+  <form id="quoteForm">
+    <div class="section">01 — INFORMACIÓN DE TU COMPRA</div>
+    <div class="fields">
+      <div class="field"><label for="goods">Valor total de productos (USD)</label><input id="goods" type="number" min="0.01" step="0.01" value="150" required></div>
+      <div class="field"><label for="units">Cantidad de artículos iguales</label><input id="units" type="number" min="1" step="1" value="1" required></div>
+      <div class="field"><label for="dai">DAI estimado (%)</label><input id="dai" type="number" min="0" max="100" step="0.01" value="0"><span class="hint">Depende de la clasificación arancelaria del producto. Confirma la tasa aplicable.</span></div>
+    </div>
+    <div class="section">02 — DATOS DEL ENVÍO</div>
+    <div class="fields">
+      <div class="field"><label for="weight">Peso total (libras)</label><input id="weight" type="number" min="0.01" step="0.01" value="5" required></div>
+      <div class="field"><label for="packages">Cantidad de paquetes</label><input id="packages" type="number" min="1" step="1" value="1" required><span class="hint">Gestión: $4.00 por paquete.</span></div>
+      <div class="field full"><label for="insurance">Seguro (USD)</label><input id="insurance" type="number" min="0" step="0.01" value="0"><span class="hint">Ingresa el costo del seguro, si aplica.</span></div>
+    </div>
+    <button class="primary" type="submit">Calcular mi envío</button>
+  </form>
+</section>
+<aside class="card summary" aria-live="polite">
+  <div class="summary-top"><small>ESTIMACIÓN TOTAL</small><div class="total" id="total">$74.??</div></div>
+  <div id="breakdown"></div>
+  <div class="actions"><button class="secondary" id="copy" type="button">Copiar cotización</button><button class="secondary" id="reset" type="button">Limpiar</button></div>
+  <p class="note">Esta cotización es referencial y no constituye una liquidación aduanera. El DAI, IVA, valor CIF y otros cargos definitivos pueden variar según la clasificación, valoración y determinación de Aduanas de El Salvador. El IVA se estima al 13% sobre la base indicada. Verifica las tarifas comerciales y condiciones antes de publicar.</p>
+</aside>
+</div></main>
+<footer>© <span id="year"></span> LO QUIERO AQUÍ. Todos los derechos reservados.</footer>
+<script>
+const RATE_PER_LB = 7.00;
+const HANDLING_PER_PACKAGE = 4.00;
+const VAT_RATE = 0.13;
+const money = n => '$' + n.toFixed(2);
+const el = id => document.getElementById(id);
+let latest = '';
+function calculate(){
+  const goods = Number(el('goods').value)||0, units=Number(el('units').value)||0;
+  const weight=Number(el('weight').value)||0, packages=Number(el('packages').value)||0;
+  const daiRate=(Number(el('dai').value)||0)/100, insurance=Number(el('insurance').value)||0;
+  if(goods<=0||units<1||weight<=0||packages<1||daiRate<0||daiRate>1||insurance<0){return false}
+  const freight=weight*RATE_PER_LB, handling=packages*HANDLING_PER_PACKAGE;
+  const cif=goods+freight+insurance, daiAmount=cif*daiRate, vat=(cif+daiAmount)*VAT_RATE;
+  const total=freight+handling+insurance+daiAmount+vat;
+  el('total').textContent=money(total);
+  const rows=[
+    ['Valor de mercancía',goods],['Flete ('+weight+' lb × $7.00)',freight],
+    ['Gestión ('+packages+' paquete'+(packages===1?'':'s')+')',handling],
+    ['Seguro',insurance],['Base CIF estimada',cif],['DAI ('+(daiRate*100).toFixed(2)+'%)',daiAmount],['IVA estimado (13%)',vat]
+  ];
+  el('breakdown').innerHTML=rows.map(([label,val])=>`<div class="line"><span>${label}</span><strong>${money(val)}</strong></div>`).join('')+
+    `<div class="line grand"><span>Total estimado</span><strong>${money(total)}</strong></div>`;
+  latest='LO QUIERO AQUÍ — Cotización estimada\\nMercancía: '+money(goods)+'\\nFlete: '+money(freight)+'\\nGestión: '+money(handling)+'\\nSeguro: '+money(insurance)+'\\nDAI: '+money(daiAmount)+'\\nIVA: '+money(vat)+'\\nTOTAL: '+money(total);
+  return true;
+}
+el('quoteForm').addEventListener('submit',e=>{e.preventDefault();if(!calculate())alert('Revisa los datos. Ingresa valores válidos y positivos.');});
+['goods','units','weight','packages','dai','insurance'].forEach(id=>el(id).addEventListener('input',()=>{if(el('quoteForm').reportValidity())calculate()}));
+el('copy').addEventListener('click',async()=>{if(!latest)calculate();try{await navigator.clipboard.writeText(latest);el('copy').textContent='¡Copiado!';setTimeout(()=>el('copy').textContent='Copiar cotización',1600)}catch{alert('No se pudo copiar automáticamente.')}})
+el('reset').addEventListener('click',()=>{el('quoteForm').reset();calculate()});
+el('year').textContent=new Date().getFullYear();calculate();
+</script>
+</body></html>
